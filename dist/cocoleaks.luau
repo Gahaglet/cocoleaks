@@ -4,7 +4,7 @@
 -- Proprietary build. Redistribution, resale and rebranding are not allowed.
 
 local C = {
-    version = "1.0.1",
+    version = "1.0.0",
     channel = "stable",
     base = "https://raw.githubusercontent.com/Gahaglet/cocoleaks/main/",
     github = "https://github.com/Gahaglet/cocoleaks",
@@ -768,7 +768,7 @@ function C.buildRip(parent)
     new("UIListLayout", { Padding = UDim.new(0, 1), SortOrder = Enum.SortOrder.LayoutOrder }, colA)
     new("UIListLayout", { Padding = UDim.new(0, 1), SortOrder = Enum.SortOrder.LayoutOrder }, colB)
 
-    C.checkbox(colA, "бинарный, если умеет", C.state.optBinary, function(v)
+    C.checkbox(colA, "бинарный файл", C.state.optBinary, function(v)
         C.state.optBinary = v
     end)
     C.checkbox(colA, "декомпилировать", C.state.optDecompile, function(v)
@@ -1094,7 +1094,7 @@ function C.saveRip()
             fileName = fileName:gsub("%.rbxlx?$", "") .. ".rbxm"
         end
     elseif not fileName:find("%.rbxl$") and not fileName:find("%.rbxlx$") then
-        fileName = fileName:gsub("%.rbxm$", ""):gsub("%.rbxmx$", "") .. ".rbxl"
+        fileName = fileName:gsub("%.rbxm$", "") .. ".rbxl"
     end
 
     local fileBase = fileName:gsub("%.rbxlx?$", ""):gsub("%.rbxmx?$", "")
@@ -1166,19 +1166,8 @@ function C.saveRip()
             end
             if path == fileName then
                 path = C.resolveSavedFile(fileBase, fileName)
-            elseif not string.find(path, "%.[%w]+$") then
-                path = C.resolveSavedFile(path, path)
             end
-            local ext = string.match(path, "%.([%w]+)$")
-            local isBinary = ext == "rbxl" or ext == "rbxm"
-            local formatNote = ""
-            if ext then
-                formatNote = isBinary and "\nформат: binary" or "\nформат: XML"
-                if C.state.optBinary and not isBinary then
-                    formatNote = formatNote .. " (движок не умеет binary)"
-                end
-            end
-            C.ripLog.Text = "Готово." .. formatNote .. "\n" .. path
+            C.ripLog.Text = "Готово.\n" .. path
             C.setStatus("сохранено: " .. path, C.good)
             C.toast("Сохранено", path, C.good)
         else
