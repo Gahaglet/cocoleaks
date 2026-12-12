@@ -366,10 +366,21 @@ end
 
 local function sha256(data)
     local crypt = genv.crypt or (genv.syn and genv.syn.crypt)
-    if crypt and crypt.hash then
-        local ok, hash = pcall(crypt.hash, "sha256", data)
-        if ok and type(hash) == "string" then
-            return hash:lower()
+    if crypt then
+        if crypt.hash then
+            local ok, hash = pcall(crypt.hash, data, "sha256")
+            if not ok or type(hash) ~= "string" then
+                ok, hash = pcall(crypt.hash, "sha256", data)
+            end
+            if ok and type(hash) == "string" then
+                return hash:lower()
+            end
+        end
+        if crypt.sha256 then
+            local ok, hash = pcall(crypt.sha256, data)
+            if ok and type(hash) == "string" then
+                return hash:lower()
+            end
         end
     end
     return nil
