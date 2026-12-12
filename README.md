@@ -31,6 +31,9 @@ loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/Gahaglet/cocoleaks@main/loa
 | **Leak Check** | Показывает загруженные скрипты, исходник/байткод, защиту, URL лоадеров и verdict |
 | **About** | Версия, watermark, проверка обновлений, GitHub |
 
+UI — старый тёмный Cocoleaks: Rip, Explorer, Leak Check и About отдельными
+вкладками, без F-клавиш и лишних панелей.
+
 Rip работает через `saveinstance`: binary/XML, decompile, safe mode,
 ignore default properties, прогресс и отмена. Свой сериализатор не нужен.
 
