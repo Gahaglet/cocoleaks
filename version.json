@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "channel": "stable",
+  "stable": "1.0.0",
+  "beta": "1.0.0",
+  "min_loader": "1.0.0",
+  "changelog": "1.0.0 — Rip, Explorer, Leak Check, GitHub loader, base64 icon.",
+  "files": {
+    "1.0.0": {
+      "url": "https://raw.githubusercontent.com/Gahaglet/cocoleaks/main/dist/cocoleaks.luau",
+      "path": "dist/cocoleaks.luau",
+      "sha256": "e8b054cb8dcefb1068f165f90855b145788b7951611af6914963f8c64593fd3a",
+      "size": 83800
+    }
+  }
+}
