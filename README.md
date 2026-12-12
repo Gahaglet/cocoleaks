@@ -20,7 +20,7 @@ loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/Gahaglet/cocoleaks@main/loa
 
 Нужен executor с `saveinstance` (**Dex++ / UniversalSynSaveInstance**),
 `writefile` и `loadstring`. `getcustomasset` желателен — без него будет
-векторная иконка, но сам Cocoleaks работает.
+буквенный fallback `C`, но сам Cocoleaks работает.
 
 ## Что умеет
 
@@ -33,6 +33,26 @@ loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/Gahaglet/cocoleaks@main/loa
 
 Rip работает через `saveinstance`: binary/XML, decompile, safe mode,
 ignore default properties, прогресс и отмена. Свой сериализатор не нужен.
+
+## Куда сохраняет
+
+Все пути считаются от папки executor'а (`workspace`):
+
+```text
+Cocoleaks/
+  Rips/<Игра>/
+    Place/<Игра>.rbxl
+    Models/<Объект>/<Объект>.rbxm
+    Scripts/<Игра>_Scripts.rbxl
+  Leaks/<Игра>/
+    Source/<Скрипт>.lua
+    Bytecode/<Скрипт>.luac
+  Leaks/_URLs/<дата>.lua
+```
+
+Полное место называется именем игры, выбранная модель — именем объекта.
+Совпадения не перезаписываются: добавится `_2`, `_3`. Rip и Leak лежат
+в разных папках и не смешиваются.
 
 ## Честно
 

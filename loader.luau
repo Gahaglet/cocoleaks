@@ -2,7 +2,7 @@
 -- Public loader. Core is downloaded from GitHub and verified.
 -- Copyright (c) 2026 Cocoleaks. Loader is MIT; core is proprietary.
 
-local LOADER_VERSION = "1.0.0"
+local LOADER_VERSION = "1.0.1"
 local CHANNEL = "stable"
 local BASE = "https://raw.githubusercontent.com/Gahaglet/cocoleaks/main/"
 local MIRRORS = {
@@ -152,109 +152,204 @@ if not parentOk or not gui.Parent then
     gui.Parent = player:WaitForChild("PlayerGui")
 end
 
-local backdrop = Instance.new("Frame")
-backdrop.Size = UDim2.fromScale(1, 1)
-backdrop.BackgroundColor3 = Color3.fromRGB(16, 12, 18)
-backdrop.BackgroundTransparency = 0.12
-backdrop.BorderSizePixel = 0
-backdrop.Parent = gui
+local closed = false
 
+-- Dex++ style splash: compact dark window, flat title bar, SourceSans.
 local card = Instance.new("Frame")
 card.AnchorPoint = Vector2.new(0.5, 0.5)
 card.Position = UDim2.fromScale(0.5, 0.5)
-card.Size = UDim2.fromOffset(440, 560)
-card.BackgroundColor3 = Color3.fromRGB(26, 20, 28)
-card.BackgroundTransparency = 0.03
+card.Size = UDim2.fromOffset(460, 164)
+card.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 card.BorderSizePixel = 0
-card.ClipsDescendants = false
+card.ClipsDescendants = true
 card.Parent = gui
 
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 28)
-corner.Parent = card
+local cardCorner = Instance.new("UICorner")
+cardCorner.CornerRadius = UDim.new(0, 2)
+cardCorner.Parent = card
 
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(255, 145, 185)
-stroke.Transparency = 0.55
-stroke.Thickness = 1.5
-stroke.Parent = card
+local cardStroke = Instance.new("UIStroke")
+cardStroke.Color = Color3.fromRGB(33, 33, 33)
+cardStroke.Thickness = 1
+cardStroke.Parent = card
+
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1, 0, 0, 26)
+titleBar.BackgroundColor3 = Color3.fromRGB(32, 32, 32)
+titleBar.BorderSizePixel = 0
+titleBar.Parent = card
+
+local titleLine = Instance.new("Frame")
+titleLine.Position = UDim2.new(0, 0, 1, -1)
+titleLine.Size = UDim2.new(1, 0, 0, 1)
+titleLine.BackgroundColor3 = Color3.fromRGB(33, 33, 33)
+titleLine.BorderSizePixel = 0
+titleLine.Parent = titleBar
+
+local logo = Instance.new("Frame")
+logo.Position = UDim2.fromOffset(6, 5)
+logo.Size = UDim2.fromOffset(16, 16)
+logo.BackgroundColor3 = Color3.fromRGB(11, 90, 175)
+logo.BorderSizePixel = 0
+logo.ClipsDescendants = true
+logo.Parent = titleBar
+local logoCorner = Instance.new("UICorner")
+logoCorner.CornerRadius = UDim.new(0, 2)
+logoCorner.Parent = logo
+
+local logoImage = Instance.new("ImageLabel")
+logoImage.Size = UDim2.fromScale(1, 1)
+logoImage.BackgroundTransparency = 1
+logoImage.Image = ""
+logoImage.ScaleType = Enum.ScaleType.Fit
+logoImage.Visible = false
+logoImage.Parent = logo
+
+local logoFallback = Instance.new("TextLabel")
+logoFallback.Size = UDim2.fromScale(1, 1)
+logoFallback.BackgroundTransparency = 1
+logoFallback.Text = "C"
+logoFallback.TextColor3 = Color3.fromRGB(255, 255, 255)
+logoFallback.Font = Enum.Font.SourceSansBold
+logoFallback.TextSize = 11
+logoFallback.Parent = logo
+
+local title = Instance.new("TextLabel")
+title.Position = UDim2.fromOffset(28, 0)
+title.Size = UDim2.fromOffset(180, 26)
+title.BackgroundTransparency = 1
+title.Text = "Cocoleaks"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 13
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = titleBar
+
+local titleTag = Instance.new("TextLabel")
+titleTag.Position = UDim2.fromOffset(102, 0)
+titleTag.Size = UDim2.fromOffset(180, 26)
+titleTag.BackgroundTransparency = 1
+titleTag.Text = "loader · v" .. LOADER_VERSION
+titleTag.TextColor3 = Color3.fromRGB(166, 166, 166)
+titleTag.Font = Enum.Font.SourceSans
+titleTag.TextSize = 10
+titleTag.TextXAlignment = Enum.TextXAlignment.Left
+titleTag.Parent = titleBar
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.AnchorPoint = Vector2.new(1, 0)
+closeBtn.Position = UDim2.new(1, -2, 0, 3)
+closeBtn.Size = UDim2.fromOffset(24, 20)
+closeBtn.BackgroundTransparency = 1
+closeBtn.Text = "×"
+closeBtn.TextColor3 = Color3.fromRGB(166, 166, 166)
+closeBtn.Font = Enum.Font.SourceSansBold
+closeBtn.TextSize = 15
+closeBtn.AutoButtonColor = false
+closeBtn.Parent = titleBar
+closeBtn.MouseEnter:Connect(function()
+    closeBtn.BackgroundColor3 = Color3.fromRGB(150, 45, 45)
+    closeBtn.BackgroundTransparency = 0
+    closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+end)
+closeBtn.MouseLeave:Connect(function()
+    closeBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 32)
+    closeBtn.BackgroundTransparency = 1
+    closeBtn.TextColor3 = Color3.fromRGB(166, 166, 166)
+end)
+closeBtn.MouseButton1Click:Connect(function()
+    closed = true
+    gui:Destroy()
+end)
 
 local image = Instance.new("ImageLabel")
-image.AnchorPoint = Vector2.new(0.5, 0)
-image.Position = UDim2.new(0.5, 0, 0, 16)
-image.Size = UDim2.fromOffset(408, 408)
-image.BackgroundTransparency = 1
+image.Position = UDim2.fromOffset(14, 38)
+image.Size = UDim2.fromOffset(64, 64)
+image.BackgroundColor3 = Color3.fromRGB(52, 52, 52)
+image.BorderSizePixel = 0
 image.Image = ""
 image.ScaleType = Enum.ScaleType.Fit
 image.ImageTransparency = 1
 image.Parent = card
-
 local imgCorner = Instance.new("UICorner")
-imgCorner.CornerRadius = UDim.new(0, 22)
+imgCorner.CornerRadius = UDim.new(0, 2)
 imgCorner.Parent = image
 
 local fallback = Instance.new("TextLabel")
 fallback.Size = UDim2.fromScale(1, 1)
 fallback.BackgroundTransparency = 1
-fallback.Text = "=^..^="
-fallback.TextColor3 = Color3.fromRGB(255, 132, 180)
-fallback.Font = Enum.Font.GothamBlack
-fallback.TextSize = 64
+fallback.Text = "C"
+fallback.TextColor3 = Color3.fromRGB(79, 163, 255)
+fallback.Font = Enum.Font.SourceSansBold
+fallback.TextSize = 28
 fallback.Parent = image
 
+local appName = Instance.new("TextLabel")
+appName.Position = UDim2.fromOffset(92, 36)
+appName.Size = UDim2.new(1, -106, 0, 20)
+appName.BackgroundTransparency = 1
+appName.Text = "Cocoleaks"
+appName.TextColor3 = Color3.fromRGB(255, 255, 255)
+appName.Font = Enum.Font.SourceSansBold
+appName.TextSize = 17
+appName.TextXAlignment = Enum.TextXAlignment.Left
+appName.Parent = card
+
+local appSub = Instance.new("TextLabel")
+appSub.Position = UDim2.fromOffset(92, 56)
+appSub.Size = UDim2.new(1, -106, 0, 14)
+appSub.BackgroundTransparency = 1
+appSub.Text = "aka MymyLeaks · rip & leak check"
+appSub.TextColor3 = Color3.fromRGB(166, 166, 166)
+appSub.Font = Enum.Font.SourceSans
+appSub.TextSize = 10
+appSub.TextXAlignment = Enum.TextXAlignment.Left
+appSub.Parent = card
+
 local status = Instance.new("TextLabel")
-status.Position = UDim2.new(0, 24, 0, 440)
-status.Size = UDim2.new(1, -48, 0, 18)
+status.Position = UDim2.fromOffset(92, 74)
+status.Size = UDim2.new(1, -106, 0, 30)
 status.BackgroundTransparency = 1
 status.Text = "загружаю Cocoleaks…"
-status.TextColor3 = Color3.fromRGB(235, 220, 235)
-status.Font = Enum.Font.GothamMedium
-status.TextSize = 13
+status.TextColor3 = Color3.fromRGB(235, 235, 235)
+status.Font = Enum.Font.SourceSans
+status.TextSize = 11
 status.TextXAlignment = Enum.TextXAlignment.Left
+status.TextYAlignment = Enum.TextYAlignment.Top
+status.TextWrapped = true
 status.Parent = card
 
 local barBg = Instance.new("Frame")
-barBg.Position = UDim2.new(0, 24, 0, 470)
-barBg.Size = UDim2.new(1, -48, 0, 8)
-barBg.BackgroundColor3 = Color3.fromRGB(58, 48, 62)
+barBg.Position = UDim2.fromOffset(14, 116)
+barBg.Size = UDim2.new(1, -28, 0, 4)
+barBg.BackgroundColor3 = Color3.fromRGB(33, 33, 33)
 barBg.BorderSizePixel = 0
 barBg.Parent = card
 local barCorner = Instance.new("UICorner")
-barCorner.CornerRadius = UDim.new(1, 0)
+barCorner.CornerRadius = UDim.new(0, 2)
 barCorner.Parent = barBg
 
 local fill = Instance.new("Frame")
 fill.Size = UDim2.fromScale(0, 1)
-fill.BackgroundColor3 = Color3.fromRGB(255, 130, 180)
+fill.BackgroundColor3 = Color3.fromRGB(79, 163, 255)
 fill.BorderSizePixel = 0
 fill.Parent = barBg
 local fillCorner = Instance.new("UICorner")
-fillCorner.CornerRadius = UDim.new(1, 0)
+fillCorner.CornerRadius = UDim.new(0, 2)
 fillCorner.Parent = fill
 
 local detail = Instance.new("TextLabel")
-detail.Position = UDim2.new(0, 24, 0, 490)
-detail.Size = UDim2.new(1, -48, 0, 34)
+detail.Position = UDim2.fromOffset(14, 126)
+detail.Size = UDim2.new(1, -28, 0, 30)
 detail.BackgroundTransparency = 1
-detail.Text = "v" .. LOADER_VERSION .. " · " .. CHANNEL
-detail.TextColor3 = Color3.fromRGB(150, 135, 160)
-detail.Font = Enum.Font.Gotham
-detail.TextSize = 10
+detail.Text = "v" .. LOADER_VERSION .. " · " .. CHANNEL .. " · github.com/Gahaglet/cocoleaks"
+detail.TextColor3 = Color3.fromRGB(100, 100, 100)
+detail.Font = Enum.Font.SourceSans
+detail.TextSize = 9
 detail.TextXAlignment = Enum.TextXAlignment.Left
 detail.TextYAlignment = Enum.TextYAlignment.Top
 detail.TextWrapped = true
 detail.Parent = card
-
-local closeBtn = Instance.new("TextButton")
-closeBtn.Position = UDim2.new(0, 24, 1, -34)
-closeBtn.Size = UDim2.new(1, -48, 0, 24)
-closeBtn.BackgroundTransparency = 1
-closeBtn.Text = "скрыть"
-closeBtn.TextColor3 = Color3.fromRGB(255, 130, 180)
-closeBtn.Font = Enum.Font.GothamBold
-closeBtn.TextSize = 11
-closeBtn.Visible = true
-closeBtn.Parent = card
 
 local uiScale = Instance.new("UIScale")
 uiScale.Parent = card
@@ -278,16 +373,10 @@ end
 
 local function showError(message)
     setProgress(1, "сорян братан")
-    status.TextColor3 = Color3.fromRGB(255, 120, 130)
-    fill.BackgroundColor3 = Color3.fromRGB(255, 120, 130)
+    status.TextColor3 = Color3.fromRGB(255, 92, 92)
+    fill.BackgroundColor3 = Color3.fromRGB(255, 92, 92)
     detail.Text = tostring(message)
-    closeBtn.Text = "закрыть"
-    closeBtn.Visible = true
 end
-
-closeBtn.MouseButton1Click:Connect(function()
-    gui:Destroy()
-end)
 
 -- icon: base64 -> file -> getcustomasset (no asset id, no external png)
 local decoded = nil
@@ -310,6 +399,9 @@ if decoded and decoded:sub(1, 4) == pngSignature then
         end
         if ok and type(path) == "string" and #path > 0 then
             image.Image = path
+            logoImage.Image = path
+            logoImage.Visible = true
+            logoFallback.Visible = false
             genv.CocoleaksIcon = path
         end
     end
@@ -322,14 +414,12 @@ end
 
 TweenService:Create(image, TweenInfo.new(0.45), { ImageTransparency = 0 }):Play()
 
-local closed = false
 local function closeLoader()
-    if closed then
+    if closed or not gui or not gui.Parent then
         return
     end
     closed = true
     TweenService:Create(card, TweenInfo.new(0.22), { BackgroundTransparency = 1 }):Play()
-    TweenService:Create(backdrop, TweenInfo.new(0.22), { BackgroundTransparency = 1 }):Play()
     task.delay(0.26, function()
         if gui then
             gui:Destroy()
