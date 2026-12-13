@@ -1,16 +1,16 @@
 {
   "enabled": true,
   "channel": "stable",
-  "stable": "1.0.3",
-  "beta": "1.0.3",
+  "stable": "1.0.4",
+  "beta": "1.0.4",
   "min_loader": "1.0.0",
-  "changelog": "1.0.3 — старое меню, Rips-папки, USSI fallback.",
+  "changelog": "1.0.4 — старое меню, Rips-папки, USSI fallback.",
   "files": {
-    "1.0.3": {
-      "url": "https://raw.githubusercontent.com/Gahaglet/cocoleaks/main/dist/cocoleaks-1.0.3.luau",
-      "path": "dist/cocoleaks-1.0.3.luau",
-      "sha256": "46627c46cb3062e0f20edb4ae29856a78495586f86c0d99c594e987a33ab8ae9",
-      "size": 93712
+    "1.0.4": {
+      "url": "https://raw.githubusercontent.com/Gahaglet/cocoleaks/main/dist/cocoleaks-1.0.4.luau",
+      "path": "dist/cocoleaks-1.0.4.luau",
+      "sha256": "5eedea2b7e097b0767aaa2a78540d5d502bb25ffae82cc5cd9c6de81125a4edf",
+      "size": 96207
     }
   }
 }
